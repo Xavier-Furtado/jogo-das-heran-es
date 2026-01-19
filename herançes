@@ -1,0 +1,110 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// CLASSE BASE
+class Veiculo {
+private:
+    string marca;
+    string modelo;
+    double combustivel;
+    double capacidadeTanque;
+    int numPassageiros;
+    double CargaMax;
+
+public:
+    Veiculo(string m, string mod, double cap, int passageiros)
+        : marca(m), modelo(mod), combustivel(0),
+          capacidadeTanque(cap), numPassageiros(passageiros) {}
+
+    int getNumPassageiros() const {
+        return numPassageiros;
+    }
+// Getter (Leitura)
+    string getDescricao() const {
+        return marca + " " + modelo;
+    }
+// Setter com Validação (O coração do Encapsulamento)
+    void abastecer(double litros) {
+        if (litros <= 0) {
+            cout << "Erro: Quantidade invalida.\n";
+            return;
+        }
+        if (combustivel + litros > capacidadeTanque) {
+            combustivel = capacidadeTanque;
+            cout << "Tanque cheio! (Excesso descartado)\n";
+        } else {
+            combustivel += litros;
+        }
+        cout << "Abastecido. Nivel atual: " << combustivel << "L\n";
+    }
+ // Método Virtual para ser alterado pelos filhos
+    virtual void mostrarDetalhes() const {
+        cout << "Veiculo: " << getDescricao()
+             << " | Combustivel: " << combustivel << "L\n";
+    }
+// Acesso permitido apenas às subclasses (Herança)
+    protected:
+    void gastarCombustivel(double litros) {
+        if (litros <= 0) return;
+
+        if (combustivel >= litros) {
+            combustivel -= litros;
+        } else {
+            combustivel = 0;
+            cout << "Combustivel esgotado!\n";
+        }
+    }
+
+    double getCombustivel() const {
+        return combustivel;
+    }
+
+};
+
+class Carro : public Veiculo {
+public:
+    Carro(string m, string mod, double cap, int passageiros)
+        : Veiculo(m, mod, cap, passageiros) {}
+
+    void mostrarDetalhes() const  {
+        cout << "Carro: " << getDescricao()
+             << " | Combustivel: " << getCombustivel() << "L"
+             << " | Passageiros: " << getNumPassageiros() << endl;
+    }
+};
+
+class Camiao : public Veiculo {
+private:
+
+
+public:
+    Camiao(string m, string mod, double cap, int passageiros)
+        : Veiculo(m, mod, cap, passageiros){}
+
+    void viajar(float km) {
+        double consumo = km * 0.5;
+        gastarCombustivel(consumo);
+        cout << "Camião viajou " << km << " km.\n";
+        cout << "Combustivel restante: " << getCombustivel() << "L\n";
+    }
+
+    void mostrarDetalhes() const {
+        cout << "Camião: " << getDescricao();
+        cout << " | Combustivel: " << getCombustivel() << "L";
+    }
+
+};
+
+int main() {
+    Camiao a1("mercedes", "a5", 200, 2);
+    a1.abastecer(-200);
+    a1.viajar(100);
+    a1.mostrarDetalhes();
+
+  /*Carro meuCarro;
+    meuCarro.combustivel = 100;*/
+
+
+    return 0;
+}
